@@ -100,6 +100,7 @@ Found so far:
 - Web test calls without variables filled in: the agent said "{customer_name}" aloud in its greeting. → Added a fallback line in section 0 of the Bolna prompt: never say a blank variable, use Aangan Capital / Tripti / female, and ask for the account holder if the name is missing.
 - Adding English as a Bolna language: Bolna's translation step escaped 524 quote marks as `\"` and dropped the `language_to_speak` variables. → Cleaned the quotes and restored the variables; added an 11-variable check after every Canvas edit.
 - Prompt review against the brief: two invented disqualifiers (ownership, occupation) and an always-confirm rule that contradicted "immediate". → Loosened to the brief's literal rules; added Hindi fractions, tenure months, EMI-as-tenure, unusual property types and more (see section 2).
+- Calls b5fa5 and 68841: Bolna's hang-up check fired as soon as the customer gave the last eligibility answer. One call dropped mid-read-back, the other ended on a generic "have a good day" — both qualified customers never heard that a senior loan expert would call. → Rewrote the hang-up prompt (`prompts/hangup-prompt.md`): never hang up after an answer or a question, and a customer who fits must hear the expert handoff first.
 
 The changes that usually come out of this kind of testing are: lines too long in Hindi, the agent echoing back every answer instead of just the numbers, the slash form "रही/रहा" being spoken aloud, and the agent confirming too often on clean answers. Check for these first.
 
@@ -109,7 +110,7 @@ Agent **Aangan Capital - LAP Qualification**, id `ff07bfcf-276e-423c-a5b0-7d114d
 
 - **Agent tab:**
   - Welcome message: `नमस्ते, क्या मेरी बात {{customer_name}} जी से हो रही है?`
-  - "Hangup using a prompt" is on, with a custom rule: hang up only after one of the prompt's closing lines.
+  - "Hangup using a prompt" is on, with the rule in `prompts/hangup-prompt.md`: hang up only once the agent has said a closing line and the customer has only acknowledged it. Bolna runs this check after the customer speaks, never after the agent's own line, so a customer who stays silent after the goodbye hears the "are you there?" check first.
 - **Intelligence:** Azure `gpt-5.4-mini` cluster (Standard, $0.06/min), reasoning Low, verbosity Low, 500 max tokens.
 - **Languages & Voice:** Hindi as the default language, ElevenLabs Turbo v2.5 with the "Tripti" voice (female), Deepgram nova-3, plus loan-term keywords. The Context box is disabled for nova-3.
 - **Engine:**

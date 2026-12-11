@@ -11,7 +11,8 @@ The agent calls existing customers and verifies who it is speaking to. It presen
 ├── README.md
 ├── prompts/
 │   ├── system-prompt.md         # the system prompt (platform-neutral)
-│   └── system-prompt-bolna.md   # the same prompt as deployed on Bolna
+│   ├── system-prompt-bolna.md   # the same prompt as deployed on Bolna
+│   └── hangup-prompt.md         # Bolna's "Hangup using a prompt" rule
 └── docs/
     └── design-notes.md          # judgement calls, Bolna settings, test plan, testing log
 ```
