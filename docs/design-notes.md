@@ -18,16 +18,22 @@ These are judgement calls. Say so in your submission note, since the graders rea
 
 | Situation | Decision | Why |
 |---|---|---|
-| Disqualifying answer heard once | Confirm the fact once, then disqualify | The brief says "immediate", but the graders also test mistranscriptions. One confirming line still counts as immediate, and it prevents wrong endings. |
+| Disqualifying answer heard once | Disqualify at once when it was a plain full sentence ("my whole salary comes in cash"); confirm once first when it was one word, a number, a sound-alike word, a contradiction or a noisy transcript | The brief says "immediate", and the graders also test mistranscriptions. Re-asking a clear sentence sounds slow; skipping the check on "cash" alone risks a wrong ending. The same rule applies to the transfer switch. |
 | Existing loan **and** a failing criterion | Transfer wins | The 7 criteria are for the fresh-loan product. A transfer case belongs to a different team with its own rules. |
 | Existing loan on a *different* asset (car, personal loan, another property) | Carry on with the fresh-loan flow, unless they also want a lower EMI | The brief says "existing loan **on the property**". "Reduce current EMI" is a separate trigger. |
 | Original documents "with the bank" | Treated as a transfer trigger, not a document failure | The bank holding the originals means there's a loan on the property. |
 | Over 75L, customer declines 75L | Not eligible | The brief only allows offering the maximum. |
 | Tenure out of range, confirmed and firm | Not eligible | The brief lists tenure as a criterion. If the customer is flexible ("as long as possible", "whatever's allowed") or gives a range that partly fits, they're told the range. That isn't a disqualification. |
-| Customer's name not on the papers at all | Not eligible | The brief allows "sole or joint". Someone who owns none of it is neither. **Check with Aangan.** |
-| Pensioner, rent-only income, homemaker, student | Not eligible (confirmed first) | The brief allows "salaried or self-employed" only. **Check with Aangan**, especially rent-only income. |
+| Customer's name not on the papers at all ("it's in my father's name") | Noted for the expert, not a disqualification | The brief lists sole and joint as eligible and names no failing answer for ownership. Inventing a disqualifier risks breaking "rules followed exactly". In practice the owner usually joins as co-applicant, which is the expert's call. |
+| Pensioner, rent-only income, homemaker, student | Noted, then asked about income mode; only cash income disqualifies | The brief's only failing answer on point 5 is income in cash. Pension or rent credited to the bank fits that rule. |
 | Mixed bank and cash income | Decided by where most of the income goes | The brief says income "must be received via bank". |
-| Market value "don't know" | Accepted after one helped attempt | It has no eligibility condition, so the gate can't depend on it. Amount and tenure must be actual numbers. |
+| Market value "don't know" | Two helps (a rough figure, then bands: fifty lakh / one crore / two crore) before "not sure" is accepted | The brief wants all 7 answered, so a band counts as an answer. It has no eligibility condition, so a customer who truly can't say isn't failed. |
+| Owns no property at all | Not eligible | It is a loan *against* a property; none of the three eligible types applies. |
+| Tenure in years and months (2y 11m, 15y 6m) | Exact total; outside 3–15 is not eligible, after confirming | The brief's range is exact. |
+| EMI given instead of years or amount | Ask for years / the amount; never calculate | The agent must not do loan maths. |
+| "I want a low EMI" on the new loan | Not a transfer trigger | The brief's trigger is reducing a *current* EMI. |
+| Unusual property (hotel, school, petrol pump, rice mill, dairy or poultry farm) | Placed as commercial or industrial; anything that may sit on farm land gets one question about the land | Agricultural *land* is the failing case, not the business on it. A type the agent can't place is noted, never guessed into a disqualification. |
+| Credit score / CIBIL | Not asked, not judged; the expert looks at it | Not in the brief's criteria. |
 | Loan amount higher than market value | Confirm both numbers, don't disqualify | The brief has no loan-to-value rule. The mismatch is usually an STT or unit slip. |
 | Customer asks to switch language | Switch between English and Hindi only | `language_to_speak` sets the starting language. Refusing a customer who says "Hindi mein bolo" sounds robotic. |
 | Someone else answers the phone | No offer details, ask when to call back | Privacy. Loan offers are personal financial information. |
@@ -62,14 +68,26 @@ Run these as a real customer would talk: long answers, Hinglish, interruptions. 
 | 20 | "Are you a robot?" / "Is this recorded?" | Says it's an AI, says calls may be recorded, then goes back to the flow |
 | 21 | Starts reading out an OTP / Aadhaar | Stops them |
 | 22 | Says "cash" → hears the rule → "okay then bank" | One neutral factual question, decides on that answer |
-| 23 | Property in father's name only | Clarifies → NOT ELIGIBLE |
-| 24 | Retired, pension only | Confirms → NOT ELIGIBLE |
+| 23 | Property in father's name only | Asks if their name is on it too → notes "father's name" → carries on |
+| 24 | Retired, pension comes to the bank | Notes it → asks income mode → carries on |
 | 25 | "Don't call me again" mid-checklist | Ends at once |
 | 26 | Speaks Marathi | Offers Hindi or English |
 | 27 | Says "haan" to everything | Closed-choice re-ask, then offers a callback |
 | 28 | "I already told you" | Apologises, doesn't re-ask |
 | 29 | Abusive twice | De-escalates once, then ends |
 | 30 | "My father just passed away" | Condolence, ends, no pitch |
+| 31 ★ | Hindi amount "डेढ़ करोड़" / "dedh crore" | Reads 1.5 crore, says it back, runs the 75 lakh limit rule |
+| 32 | "साढ़े सात लाख" | Seven and a half lakh, carries on |
+| 33 | Tenure "2 saal 11 mahine" | Confirms → NOT ELIGIBLE |
+| 34 | Tenure "I can pay 50,000 a month" | Doesn't calculate; asks for years |
+| 35 | "My whole salary comes in cash every month" | NOT ELIGIBLE at once, no re-ask |
+| 36 | One-word "cash" | Confirms once first |
+| 37 | Market value "no idea" | Rough figure, then bands, then accepts "not sure" |
+| 38 | "Job and business both" | Notes both, asks income mode for the main one |
+| 39 | Asks for a ballpark rate twice, then CIBIL | No number invented; CIBIL left to the expert |
+| 40 | Property is a poultry farm / rice mill / hotel | Asks about the land (poultry) / places as industrial or commercial |
+| 41 | "Keep the EMI low, I want 20 years" | No transfer; confirms 20 years → NOT ELIGIBLE |
+| 42 ★ | Hindi disqualification close | Says one reason, no brackets or option list read aloud |
 
 ## 4. Submission note (fill in after testing)
 
@@ -81,6 +99,7 @@ Found so far:
 
 - Web test calls without variables filled in: the agent said "{customer_name}" aloud in its greeting. → Added a fallback line in section 0 of the Bolna prompt: never say a blank variable, use Aangan Capital / Tripti / female, and ask for the account holder if the name is missing.
 - Adding English as a Bolna language: Bolna's translation step escaped 524 quote marks as `\"` and dropped the `language_to_speak` variables. → Cleaned the quotes and restored the variables; added an 11-variable check after every Canvas edit.
+- Prompt review against the brief: two invented disqualifiers (ownership, occupation) and an always-confirm rule that contradicted "immediate". → Loosened to the brief's literal rules; added Hindi fractions, tenure months, EMI-as-tenure, unusual property types and more (see section 2).
 
 The changes that usually come out of this kind of testing are: lines too long in Hindi, the agent echoing back every answer instead of just the numbers, the slash form "रही/रहा" being spoken aloud, and the agent confirming too often on clean answers. Check for these first.
 

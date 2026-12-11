@@ -34,13 +34,14 @@ The agent calls existing customers and verifies who it is speaking to. It presen
    - market value
    - tenure
 4. **Rules from the brief, applied exactly:**
-   - **Not eligible:** agricultural land, no original documents, income in cash, a tenure outside 3 to 15 years, or no ownership or qualifying occupation. The agent confirms the fact once, then ends the call politely with the reason.
+   - **Not eligible:** agricultural land, no property, no original documents, income in cash, or a tenure outside 3 to 15 years. The agent ends the call at once when the answer was clear. It confirms first when the answer may have been misheard.
    - **Above 75 lakh:** the agent explains the limit and offers 75 lakh.
    - **Existing loan on the property, or wants to reduce a current EMI:** a loan-transfer specialist will call, and the call ends.
    - **All 7 answered and eligible:** a short recap, then a senior loan expert will call back with exact rates. The agent first goes back for any point it skipped.
 5. **Imperfect transcripts:** the agent handles common speech-to-text errors:
    - English sound-alikes: lakh/lack, crore/core, cash/catch
    - Hindi number pairs: सात/साठ, पंद्रह/पचास
+   - Hindi fractions: सवा, डेढ़, ढाई, साढ़े, पौने
    - Hindi written in Roman letters
    - background speech
 6. **Sounds like a person:** short turns and natural Hinglish banking vocabulary. Its Hindi verb forms always match `agent_gender`, and it never addresses the customer as sir or ma'am.
@@ -64,4 +65,4 @@ Paste `prompts/system-prompt-bolna.md` into the agent's Canvas. Bolna turns each
 
 ## Testing
 
-`docs/design-notes.md` section 3 lists the 30 test scenarios. Section 4 logs what broke in testing and what changed in the prompt because of it.
+`docs/design-notes.md` section 3 lists the 42 test scenarios. Section 4 logs what broke in testing and what changed in the prompt because of it.
