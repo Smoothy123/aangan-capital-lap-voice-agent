@@ -1,6 +1,6 @@
 # Aangan Capital LAP Voice Agent
 
-A system prompt for an AI voice agent that qualifies leads for Aangan Capital's Loan Against Property (LAP) offer. It is written for a voice platform such as Retell or Bolna.
+A system prompt for an AI voice agent that qualifies leads for Aangan Capital's Loan Against Property (LAP) offer. It was built and tested on [Bolna](https://www.bolna.ai).
 
 The agent calls existing customers and verifies who it is speaking to. It presents a pre-approved LAP offer of up to 75 lakh and collects 7 eligibility points. Each call then ends in one of three ways: the customer doesn't qualify, the call is routed to a loan-transfer specialist, or a senior loan expert will call back.
 
@@ -10,10 +10,16 @@ The agent calls existing customers and verifies who it is speaking to. It presen
 .
 ├── README.md
 ├── prompts/
-│   └── system-prompt.md         # the system prompt (platform-neutral)
+│   ├── system-prompt.md         # the system prompt (platform-neutral)
+│   └── system-prompt-bolna.md   # the same prompt as deployed on Bolna
 └── docs/
-    └── design-notes.md          # judgement calls, deployment notes, test plan
+    └── design-notes.md          # judgement calls, Bolna settings, test plan, testing log
 ```
+
+`system-prompt-bolna.md` is the same prompt with three Bolna-specific additions:
+- it says what to do when `conversation_history` or `customer_utterance` is blank, because Bolna passes the conversation as chat turns;
+- it never reads out a blank variable;
+- when `language_to_speak` is blank, it uses the language of the welcome message.
 
 ## What the agent does
 
@@ -52,10 +58,10 @@ All variables from the brief are used:
 | `language_to_speak` | The language to use (English or Hindi) |
 | `conversation_history`, `customer_utterance` | Memory of the call and the latest (possibly mis-transcribed) customer turn |
 
-## Deploying
+## Deploying on Bolna
 
-Paste `prompts/system-prompt.md` into the platform's system prompt and pass the variables above per call. `docs/design-notes.md` section 1 covers platform differences.
+Paste `prompts/system-prompt-bolna.md` into the agent's Canvas. Bolna turns each `{{variable}}` into a variable chip. The voice, transcriber, call settings and extraction fields used for testing are listed in `docs/design-notes.md`, section 5.
 
 ## Testing
 
-`docs/design-notes.md` section 3 lists the 30 test scenarios. Section 4 is where testing results and the prompt changes they led to go.
+`docs/design-notes.md` section 3 lists the 30 test scenarios. Section 4 logs what broke in testing and what changed in the prompt because of it.

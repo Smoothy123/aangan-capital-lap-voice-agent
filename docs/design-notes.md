@@ -4,8 +4,8 @@ This goes with `system-prompt.md`. It covers how to deploy the prompt, the calls
 
 ## 1. Deploying it (Retell or Bolna)
 
-- **Variable syntax.** The prompt uses `{{variable}}`, which is Retell's dynamic-variable syntax. Bolna uses `{variable}`, so find-and-replace `{{` → `{` and `}}` → `}` there.
-- **`conversation_history` / `customer_utterance`.** Retell and Bolna already pass the conversation to the model as chat turns, so these two may not exist as variables. If the platform rejects an unknown variable, delete the two "Conversation so far" / "What the customer just said" lines from section 0. The rest of the prompt still works, because it reads "the history" either way.
+- **Variable syntax.** The prompt uses `{{variable}}`. Retell and Bolna both accept it; Bolna's editor turns each one into a variable chip, so paste it as-is. On Bolna, use `system-prompt-bolna.md`, which adds fallbacks for variables Bolna doesn't fill.
+- **`conversation_history` / `customer_utterance`.** Keep both. The brief requires them. Bolna already passes the conversation to the model as chat turns and does not fill these two itself, so the prompt says what to do when they are blank: the visible conversation is the history, and the customer's latest message is the utterance. Bolna accepts them as ordinary variables.
 - **First message.** Set the agent to speak first. Use the Step 1 line as the begin message, e.g. `Hello, am I speaking with {{customer_name}}?` (English) or `नमस्ते, क्या मेरी बात {{customer_name}} जी से हो रही है?` (Hindi). The prompt checks the history so it won't greet twice.
 - **End call.** Turn on the platform's end-call function. Every closing path in the prompt says its line and then ends the call.
 - **Voice.** For Hindi, pick a multilingual voice that reads Devanagari (ElevenLabs Multilingual v2 / Flash v2.5, or a Sarvam Bulbul voice) and matches `agent_gender`. If the voice reads Romanised Hindi better than Devanagari, change the "Write Hindi in Devanagari" line in section 2 and rewrite the Hindi examples in Roman script.
@@ -77,5 +77,54 @@ The brief asks what you changed after testing. Keep a short log while you run ca
 
 - *Call #, scenario → what the agent did wrong → what you changed in the prompt (section/line).*
 
+Found so far:
+
+- Web test calls without variables filled in: the agent said "{customer_name}" aloud in its greeting. → Added a fallback line in section 0 of the Bolna prompt: never say a blank variable, use Aangan Capital / Tripti / female, and ask for the account holder if the name is missing.
+- Adding English as a Bolna language: Bolna's translation step escaped 524 quote marks as `\"` and dropped the `language_to_speak` variables. → Cleaned the quotes and restored the variables; added an 11-variable check after every Canvas edit.
+
 The changes that usually come out of this kind of testing are: lines too long in Hindi, the agent echoing back every answer instead of just the numbers, the slash form "रही/रहा" being spoken aloud, and the agent confirming too often on clean answers. Check for these first.
 
+## 5. Bolna agent as built (2026-12-10)
+
+Agent **Aangan Capital - LAP Qualification**, id `ff07bfcf-276e-423c-a5b0-7d114d4e0365`. The prompt in Bolna is `system-prompt-bolna.md`, with its `=====` section dividers turned into `# ` headings.
+
+- **Agent tab:**
+  - Welcome message: `नमस्ते, क्या मेरी बात {{customer_name}} जी से हो रही है?`
+  - "Hangup using a prompt" is on, with a custom rule: hang up only after one of the prompt's closing lines.
+- **Intelligence:** Azure `gpt-5.4-mini` cluster (Standard, $0.06/min), reasoning Low, verbosity Low, 500 max tokens.
+- **Languages & Voice:** Hindi as the default language, ElevenLabs Turbo v2.5 with the "Tripti" voice (female), Deepgram nova-3, plus loan-term keywords. The Context box is disabled for nova-3.
+- **Engine:**
+  - Endpointing is 400 ms, raised from 200 so callers can pause mid-number.
+  - Interruption needs 2 words.
+  - "Are you there?" check after 10s, with Hindi `हेलो, मेरी आवाज़ आ रही है?`.
+  - Hang up after 30s of silence, raised from 15 so "ek minute" holds survive.
+  - Total call timeout is 600s.
+- **Calling:** voicemail detection is on (2.5s). Outbound timing restrictions are off, so test calls work at any hour.
+- **Extractions:** Call Summary is on, plus the "LAP Qualification" category with 11 free-text fields: `call_outcome`, `property_type`, `ownership`, `original_documents`, `loan_amount_lakh`, `occupation_income`, `market_value_lakh`, `tenure_years`, `disqualification_reason`, `callback_time`, `language_used`.
+
+**Variables are not saved with the agent.** The Variables panel is only the `user_data` for test calls. The browser keeps the last values, with separate English and Hindi value tabs. Before a test call, check:
+
+| Variable | Value |
+|---|---|
+| `company_name` | Aangan Capital |
+| `customer_name` | the tester's name |
+| `agent_name` | Tripti |
+| `agent_gender` | female |
+| `language_to_speak` | English (English values) / Hindi (Hindi values) |
+| `conversation_history`, `customer_utterance` | blank; Bolna supplies the live conversation |
+| `additional_context_from_rag` | optional |
+
+Leave `current_date` and `current_time` blank, because Bolna fills them in. `current_day` isn't provided; the prompt works it out from the date. For batches, put the same names as CSV columns. If the variables are missing, the prompt falls back to Aangan Capital / Tripti / female / Hindi and asks for the account holder. The welcome message would still read the blank name, though.
+
+**English test calls:** the welcome message is in Hindi. For an English call, either temporarily change the welcome message to `Hello, am I speaking with {{customer_name}}?`, or add English as a second language on the Canvas (`+`) and give it its own welcome message.
+
+### English added (2026-12-10)
+
+- English is a second Bolna language and **currently the default**, so test calls start in English. Switch back with the crown icon on the Hindi chip in the Canvas ("Set Hindi as default language"), then save.
+- English has its own welcome message, `Hello, am I speaking with {{customer_name}}?` (under Translations on the welcome message). It uses the same voice, Tripti – Calm and Clear; Bolna had defaulted it to "Chef DJ". The are-you-there line is "Hello, are you still on the line?".
+- Bolna's add-language step damaged the prompt in two ways, and both were fixed by hand:
+  - It escaped 524 quote marks as `\"`.
+  - It dropped both `{{language_to_speak}}` variables. They are restored: "Language to start in: {{language_to_speak}}" and "Speak {{language_to_speak}}. If it is blank or not English or Hindi, use the language your welcome message used."
+- Bolna's language setting still controls the voice, the transcriber and the welcome message. `language_to_speak` controls which language the model replies in, so set it to match: the Variables panel has separate English and Hindi value tabs.
+- After any Canvas edit, check that all 11 required variables are still present: `company_name`, `customer_name`, `agent_name`, `agent_gender`, `current_date`, `current_day`, `current_time`, `additional_context_from_rag`, `language_to_speak`, `conversation_history`, `customer_utterance`. The brief lists them all, and Bolna's language tooling has deleted variables before.
+- The spoken lines in quotes are now Bolna translation values: one per language, edited through the language chips. Edit them in the Canvas, not by re-pasting the prompt, or the English translations are lost.
