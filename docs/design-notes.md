@@ -102,6 +102,7 @@ Found so far:
 - Prompt review against the brief: two invented disqualifiers (ownership, occupation) and an always-confirm rule that contradicted "immediate". → Loosened to the brief's literal rules; added Hindi fractions, tenure months, EMI-as-tenure, unusual property types and more (see section 2).
 - Calls b5fa5 and 68841: Bolna's hang-up check fired as soon as the customer gave the last eligibility answer. One call dropped mid-read-back, the other ended on a generic "have a good day" — both qualified customers never heard that a senior loan expert would call. → Rewrote the hang-up prompt (`prompts/hangup-prompt.md`): never hang up after an answer or a question, and a customer who fits must hear the expert handoff first.
 - Call b1258: the read-back came out twice in one turn. The debug log shows the model itself wrote it twice; most likely it gave the English recap and then translated the Hindi one, under Bolna's "use only the English version, translate the rest" instruction. → Added "say each reply once, never both the English and the Hindi version" to section 2.
+- Hindi test calls opened in English although `language_to_speak` was Hindi: Bolna picks the opening language from its own `agent_language` key, and the Hindi value tab only applies once a call is in Hindi. → Added `{{agent_language}}` to the Bolna prompt and the Variables panel; set it with `language_to_speak`.
 
 The changes that usually come out of this kind of testing are: lines too long in Hindi, the agent echoing back every answer instead of just the numbers, the slash form "रही/रहा" being spoken aloud, and the agent confirming too often on clean answers. Check for these first.
 
@@ -131,7 +132,8 @@ Agent **Aangan Capital - LAP Qualification**, id `ff07bfcf-276e-423c-a5b0-7d114d
 | `customer_name` | the tester's name |
 | `agent_name` | Tripti |
 | `agent_gender` | female |
-| `language_to_speak` | English (English values) / Hindi (Hindi values) |
+| `language_to_speak` | English or Hindi, in the English (default) values tab |
+| `agent_language` | `en` or `hi`, matching `language_to_speak`, in the same tab |
 | `conversation_history`, `customer_utterance` | blank; Bolna supplies the live conversation |
 | `additional_context_from_rag` | optional |
 
@@ -146,6 +148,7 @@ Leave `current_date` and `current_time` blank, because Bolna fills them in. `cur
 - Bolna's add-language step damaged the prompt in two ways, and both were fixed by hand:
   - It escaped 524 quote marks as `\"`.
   - It dropped both `{{language_to_speak}}` variables. They are restored: "Language to start in: {{language_to_speak}}" and "Speak {{language_to_speak}}. If it is blank or not English or Hindi, use the language your welcome message used."
-- Bolna's language setting still controls the voice, the transcriber and the welcome message. `language_to_speak` controls which language the model replies in, so set it to match: the Variables panel has separate English and Hindi value tabs.
-- After any Canvas edit, check that all 11 required variables are still present: `company_name`, `customer_name`, `agent_name`, `agent_gender`, `current_date`, `current_day`, `current_time`, `additional_context_from_rag`, `language_to_speak`, `conversation_history`, `customer_utterance`. The brief lists them all, and Bolna's language tooling has deleted variables before.
+- **The opening language is Bolna's, not the prompt's.** Bolna picks it before the model runs, from its own `agent_language` key (`en`/`hi`; the API also takes `agent_data.language`), else the default language. That choice sets the voice, the transcriber and the welcome message, and Bolna then tells the model to use only that language, which overrides `{{language_to_speak}}`. So the Bolna prompt carries `{{agent_language}}` as a 12th variable next to `language_to_speak` ("Opening language code"): every call, API request or batch CSV row must send both with the same value, e.g. `"language_to_speak": "Hindi", "agent_language": "hi"`.
+- In the Variables panel the Hindi tab only overrides values once a call is already in Hindi. The opening language comes from the English (default) tab, so set `agent_language` there: `hi` for a Hindi test, `en` for English.
+- After any Canvas edit, check that all 11 required variables are still present (12 on Bolna, with `agent_language`): `company_name`, `customer_name`, `agent_name`, `agent_gender`, `current_date`, `current_day`, `current_time`, `additional_context_from_rag`, `language_to_speak`, `conversation_history`, `customer_utterance`. The brief lists them all, and Bolna's language tooling has deleted variables before.
 - The spoken lines in quotes are now Bolna translation values: one per language, edited through the language chips. Edit them in the Canvas, not by re-pasting the prompt, or the English translations are lost.

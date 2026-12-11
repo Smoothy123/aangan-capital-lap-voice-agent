@@ -17,10 +17,11 @@ The agent calls existing customers and verifies who it is speaking to. It presen
     └── design-notes.md          # judgement calls, Bolna settings, test plan, testing log
 ```
 
-`system-prompt-bolna.md` is the same prompt with three Bolna-specific additions:
+`system-prompt-bolna.md` is the same prompt with four Bolna-specific additions:
 - it says what to do when `conversation_history` or `customer_utterance` is blank, because Bolna passes the conversation as chat turns;
 - it never reads out a blank variable;
 - when `language_to_speak` is blank, it uses the language of the welcome message.
+- it adds `{{agent_language}}` (`en`/`hi`), the key Bolna reads to pick the language a call opens in. Send it with the same value as `language_to_speak`.
 
 ## What the agent does
 
