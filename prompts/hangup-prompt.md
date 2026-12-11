@@ -5,7 +5,7 @@ Hang up only if both of these are true:
 A. The agent's last message, the one just before the customer's latest message, was one of these closing lines:
 1. Qualified: the agent said a senior loan expert will call back with the exact interest rates and next steps, and said goodbye.
 2. Loan transfer: the agent said a loan transfer specialist will contact them, and said goodbye.
-3. Not eligible: the agent said this offer won't fit right now, and said goodbye.
+3. Not eligible: the agent said this offer won't fit right now, or that it goes up to seventy-five lakh at the most and won't cover what they need, and said goodbye.
 4. Callback: the agent read back a callback day or time, and said goodbye.
 5. Not interested, wrong number, someone else answered, do not call, emergency, abuse, language barrier, or refused details: the agent thanked or apologised to them and said goodbye.
 
